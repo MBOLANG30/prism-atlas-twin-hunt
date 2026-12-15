@@ -1,0 +1,133 @@
+/* Prism Atlas — Twin Worlds Hunt. Deep indigo atlas frame so both painted
+   worlds glow; every counter stays huge because the hunt is the interface. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(1100px 520px at 18% -10%, #3b2a7a 0%, transparent 60%),
+    radial-gradient(900px 500px at 88% 110%, #0d4d5c 0%, transparent 55%),
+    linear-gradient(160deg, #141033 0%, #0b0a24 55%, #101a33 100%);
+  color: #f4f1ff;
+  overflow: hidden;
+}
+#app { height: 100vh; display: flex; flex-direction: column; padding: 10px 14px 8px; gap: 8px; }
+
+/* ---------- HUD ---------- */
+#hud { display: flex; align-items: center; gap: 18px; min-height: 66px; }
+#brand { display: flex; align-items: center; gap: 11px; min-width: 238px; }
+#logo { position: relative; width: 40px; height: 40px; flex: none; }
+#logo span { position: absolute; inset: 4px; border-radius: 9px; transform: rotate(45deg); }
+#logo span:nth-child(1) { background: linear-gradient(135deg, #ff5d8f, #ffb35c); opacity: .92; }
+#logo span:nth-child(2) { inset: 10px; background: linear-gradient(135deg, #39d5c0, #4f8cff); opacity: .9; }
+#logo span:nth-child(3) { inset: 16px; background: #fff7d6; }
+#brand h1 { font-size: 25px; letter-spacing: .14em; font-weight: 800; line-height: 1; }
+#scene-name { font-size: 14.5px; color: #cfc6ff; margin-top: 4px; letter-spacing: .02em; }
+#scene-name b { color: #ffd166; font-weight: 700; }
+
+#counter {
+  display: flex; align-items: center; gap: 14px; margin: 0 auto;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px; padding: 6px 18px 7px;
+  box-shadow: 0 8px 26px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.14);
+}
+#counter label, .stat label { display: block; font-size: 10.5px; letter-spacing: .22em; color: #b9b0e8; font-weight: 700; }
+#found-count { font-size: 31px; line-height: 1.02; font-variant-numeric: tabular-nums; }
+#left-box { text-align: center; background: linear-gradient(160deg, #ffd166, #ff8c42); color: #2a1503;
+  border-radius: 12px; padding: 3px 16px 5px; box-shadow: 0 4px 16px rgba(255,150,60,.45); }
+#left-box label { color: #6b3a05; }
+#left-count { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+#pips { display: flex; gap: 5px; max-width: 132px; flex-wrap: wrap; }
+.pip { width: 13px; height: 13px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45);
+  background: rgba(255,255,255,.08); transition: all .25s; }
+.pip.on { background: #39d5c0; border-color: #b8fff2; box-shadow: 0 0 9px #39d5c0; transform: scale(1.12); }
+
+#stats { display: flex; gap: 16px; }
+.stat { text-align: center; min-width: 58px; }
+.stat strong { font-size: 23px; font-variant-numeric: tabular-nums; }
+#streak { color: #ffd166; }
+
+#tools { display: flex; gap: 7px; }
+#tools button {
+  font: inherit; font-size: 15px; font-weight: 700; color: #f4f1ff; cursor: pointer;
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22);
+  border-radius: 11px; padding: 9px 13px; transition: all .15s;
+}
+#tools button:hover { background: rgba(255,255,255,.19); transform: translateY(-1px); }
+#tools button[aria-pressed="true"] { background: #39d5c0; color: #06302a; border-color: #b8fff2; }
+#tools button:disabled { opacity: .38; cursor: default; transform: none; }
+#btn-hint b { background: #ffd166; color: #2a1503; border-radius: 7px; padding: 0 6px; margin-left: 2px; }
+
+/* ---------- Stage / panels ---------- */
+#stage { position: relative; flex: 1; display: flex; align-items: stretch; justify-content: center; gap: 10px; min-height: 0; }
+.panel-wrap { display: flex; flex-direction: column; gap: 5px; }
+.panel-wrap figcaption { display: flex; align-items: center; gap: 9px; height: 24px; }
+.tag { font-size: 13.5px; font-weight: 800; letter-spacing: .2em; padding: 3px 12px; border-radius: 999px; }
+.tag-a { background: linear-gradient(90deg, #4f8cff, #39d5c0); color: #04182e; }
+.tag-b { background: linear-gradient(90deg, #ff5d8f, #ffb35c); color: #33060f; }
+.panel-note { font-size: 13px; color: #b9b0e8; font-style: italic; }
+.panel-wrap canvas {
+  width: min(612px, calc((100vw - 90px) / 2));
+  aspect-ratio: 612 / 492; height: auto; display: block;
+  border-radius: 14px; cursor: crosshair; outline: none;
+  border: 3px solid rgba(255,255,255,.28);
+  box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4);
+  background: #222;
+}
+.panel-wrap canvas:focus-visible { border-color: #ffd166; box-shadow: 0 0 0 4px rgba(255,209,102,.45), 0 18px 44px rgba(0,0,0,.55); }
+.panel-wrap.shake canvas { animation: shake .38s; }
+@keyframes shake { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } 90% { transform: translateX(2px); } }
+#vs { align-self: center; font-size: 21px; color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,.8); }
+
+#lens {
+  position: absolute; width: 190px; height: 190px; border-radius: 50%;
+  border: 4px solid #ffd166; box-shadow: 0 14px 34px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.35);
+  pointer-events: none; z-index: 6; background: #111;
+}
+#toast {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 7;
+  background: rgba(10,8,32,.88); border: 1px solid rgba(255,209,102,.65); color: #ffe9b0;
+  font-size: 17px; font-weight: 700; padding: 9px 20px; border-radius: 999px; pointer-events: none;
+  box-shadow: 0 10px 28px rgba(0,0,0,.5);
+}
+
+/* ---------- Overlay card ---------- */
+#overlay { position: absolute; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
+  background: rgba(8,6,26,.55); backdrop-filter: blur(2.5px); border-radius: 14px; }
+#overlay[hidden] { display: none; }
+#card {
+  max-width: 560px; width: min(92%, 560px); text-align: center; padding: 30px 38px 26px;
+  background: linear-gradient(165deg, #2a2060, #171238 70%); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 22px; box-shadow: 0 30px 70px rgba(0,0,0,.65);
+}
+#card h2 { font-size: 34px; letter-spacing: .04em; margin-bottom: 10px; }
+#card-body { font-size: 16.5px; line-height: 1.55; color: #ddd6ff; white-space: pre-line; }
+#card-body b { color: #ffd166; }
+#card-stars { font-size: 44px; letter-spacing: .18em; color: #ffd166; text-shadow: 0 0 18px rgba(255,209,102,.75); min-height: 8px; margin: 6px 0 2px; }
+#card-stars .dim { color: rgba(255,255,255,.22); text-shadow: none; }
+#card-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+#card-actions button {
+  font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; border-radius: 13px;
+  padding: 12px 24px; border: 1px solid rgba(255,255,255,.3); color: #f4f1ff;
+  background: rgba(255,255,255,.1); transition: all .15s;
+}
+#card-actions button.primary { background: linear-gradient(90deg, #ff8c42, #ffd166); color: #2a1503; border: none;
+  box-shadow: 0 8px 22px rgba(255,150,60,.45); }
+#card-actions button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+/* ---------- Atlas gallery bar ---------- */
+#atlas-bar { display: flex; align-items: center; gap: 14px; min-height: 52px; }
+#atlas-label { font-size: 12px; font-weight: 800; letter-spacing: .3em; color: #b9b0e8; }
+#gallery { display: flex; gap: 9px; }
+.world-chip {
+  font: inherit; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  background: rgba(255,255,255,.07); color: #e9e4ff; border: 1.5px solid rgba(255,255,255,.2);
+  border-radius: 12px; padding: 6px 12px 6px 7px; font-size: 13.5px; font-weight: 700; transition: all .15s;
+}
+.world-chip canvas { width: 46px; height: 37px; border-radius: 7px; display: block; }
+.world-chip:hover { background: rgba(255,255,255,.16); }
+.world-chip.current { border-color: #ffd166; box-shadow: 0 0 0 2px rgba(255,209,102,.4); background: rgba(255,209,102,.13); }
+.world-chip.locked { opacity: .45; cursor: default; }
+.world-chip .stars { color: #ffd166; font-size: 12px; letter-spacing: .08em; }
+#keys-hint { margin-left: auto; font-size: 12.5px; color: #9d94d6; text-align: right; }
+@media (max-width: 1080px) { #keys-hint, .panel-note { display: none; } #brand { min-width: 0; } }
